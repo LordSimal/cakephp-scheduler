@@ -9,7 +9,6 @@ use Cake\Command\Command;
 use Cake\Console\Arguments;
 use Cake\Console\CommandInterface;
 use Cake\Console\ConsoleIo;
-use Cake\Core\Container;
 use Cake\Core\ContainerInterface;
 use Cake\Event\EventDispatcherInterface;
 use Cake\Event\EventDispatcherTrait;
@@ -36,9 +35,9 @@ class Scheduler implements EventDispatcherInterface
     public const SHOULD_STOP_EXECUTION = 1;
 
     /**
-     * @param \Cake\Core\Container|null $container The DI container instance from the app
+     * @param \Cake\Core\ContainerInterface|null $container The DI container instance from the app
      */
-    public function __construct(?Container $container = null)
+    public function __construct(?ContainerInterface $container = null)
     {
         $this->container = $container;
         $this->events = new Collection([]);

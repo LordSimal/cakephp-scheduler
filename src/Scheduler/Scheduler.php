@@ -58,7 +58,7 @@ class Scheduler implements EventDispatcherInterface
             } elseif (class_exists($command)) {
                 $commandObj = new $command();
             }
-        } catch (ContainerExceptionInterface | NotFoundExceptionInterface $ex) {
+        } catch (ContainerExceptionInterface|NotFoundExceptionInterface $ex) {
             if (class_exists($command)) {
                 $commandObj = new $command();
             }

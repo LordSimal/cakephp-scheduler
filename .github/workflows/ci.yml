@@ -18,10 +18,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php-version: [ '8.4', '8.5', '8.6' ]
+        php-version: [ '8.5', '8.6' ]
         dependencies: ['highest']
         include:
-          - php-version: '8.4'
+          - php-version: '8.5'
             dependencies: 'lowest'
 
     steps:
@@ -33,7 +33,7 @@ jobs:
           php-version: ${{ matrix.php-version }}
           extensions: mbstring, intl
           ini-values: zend.assertions=1
-          coverage: ${{ matrix.php-version == '8.4' && 'pcov' || 'none' }}
+          coverage: ${{ matrix.php-version == '8.5' && 'pcov' || 'none' }}
           tools: cs2pr
 
       - name: Composer install
@@ -44,14 +44,14 @@ jobs:
 
       - name: Run PHPUnit
         run: |
-          if [[ ${{ matrix.php-version }} == '8.4' ]]; then
+          if [[ ${{ matrix.php-version }} == '8.5' ]]; then
             vendor/bin/phpunit --coverage-clover=coverage.xml
           else
             vendor/bin/phpunit
           fi
 
       - name: Code Coverage Report
-        if: success() && matrix.php-version == '8.4'
+        if: success() && matrix.php-version == '8.5'
         uses: codecov/codecov-action@v7
         with:
             token: ${{ secrets.CODECOV_TOKEN }}
@@ -67,7 +67,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.4'
+          php-version: '8.5'
           extensions: mbstring, intl
           coverage: none
           tools: cs2pr
@@ -79,7 +79,7 @@ jobs:
         run: vendor/bin/phpcs --report=checkstyle src/ tests/ | cs2pr
 
       - name: Run phpstan
-        uses: docker://ghcr.io/phpstan/phpstan:2-php8.4
+        uses: docker://ghcr.io/phpstan/phpstan:2-php8.5
         with:
             args: analyse --error-format=github
 

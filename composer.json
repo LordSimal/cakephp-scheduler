@@ -9,7 +9,7 @@
         "cron"
     ],
     "require": {
-        "php": "^8.4",
+        "php": "^8.5",
         "cakephp/cakephp": "6.0.x-dev",
         "dragonmantank/cron-expression": "^3.3"
     },
@@ -34,12 +34,12 @@
     "scripts": {
         "cs-check": "phpcs --colors -p ./src ./tests ./config",
         "cs-fix": "phpcbf --colors -p ./src ./tests ./config",
-        "phpstan": "bin/docker-exec ghcr.io/phpstan/phpstan:2-php8.4 analyse",
+        "phpstan": "bin/docker-exec ghcr.io/phpstan/phpstan:2-php8.5 analyse",
         "stan": [
-            "bin/docker-exec ghcr.io/phpstan/phpstan:2-php8.4 analyse",
+            "bin/docker-exec ghcr.io/phpstan/phpstan:2-php8.5 analyse",
             "bin/docker-exec ghcr.io/psalm/psalm:7.36.0 /composer/vendor/bin/psalm --no-cache"
         ],
-        "stan-baseline": "bin/docker-exec ghcr.io/phpstan/phpstan:2-php8.4 --generate-baseline",
+        "stan-baseline": "bin/docker-exec ghcr.io/phpstan/phpstan:2-php8.5 --generate-baseline",
         "psalm-baseline": "bin/docker-exec ghcr.io/psalm/psalm:7.36.0 /composer/vendor/bin/psalm --no-cache --set-baseline=psalm-baseline.xml",
         "test": "phpunit",
         "test-coverage": "XDEBUG_MODE=coverage phpunit --coverage-html coverage"
@@ -49,7 +49,8 @@
         "allow-plugins": {
             "dealerdirect/phpcodesniffer-composer-installer": true,
             "php-http/discovery": true
-        }
+        },
+        "platform-check": false
     },
     "minimum-stability": "dev",
     "prefer-stable": true,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace CakeScheduler\Command;
 
 use Cake\Command\Command;
+use Cake\Core\Configure;
 use CakeScheduler\Error\SchedulerStoppedException;
 use CakeScheduler\Scheduler\Event;
 use CakeScheduler\Scheduler\Scheduler;
@@ -54,6 +55,12 @@ class ScheduleRunCommand extends Command
         try {
             $result = $event->run($this->io);
             $this->scheduler->dispatchEvent('CakeScheduler.afterExecute', ['event' => $event, 'result' => $result]);
+
+            // Command::CODE_ERROR equals Scheduler::SHOULD_STOP_EXECUTION, so by default a failing
+            // command stops all remaining due commands. Opt out with `CakeScheduler.stopOnCommandError`.
+            if (!Configure::read('CakeScheduler.stopOnCommandError', true)) {
+                return null;
+            }
         } catch (Throwable $exception) {
             $this->io->error($exception->getMessage());
             $event = $this->scheduler->dispatchEvent('CakeScheduler.errorExecute', [

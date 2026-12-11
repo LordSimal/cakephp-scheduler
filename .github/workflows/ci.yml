@@ -89,6 +89,6 @@ jobs:
 
       - name: Run psalm
         if: always()
-        uses: docker://ghcr.io/danog/psalm:7.0.0-beta19
+        uses: docker://ghcr.io/psalm/psalm:7.36.0
         with:
             args: /composer/vendor/bin/psalm --no-cache --output-format=github

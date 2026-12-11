@@ -4,16 +4,15 @@
  * @var \Cake\Http\BaseApplication $app
  */
 
-use Cake\Core\Container;
 use Cake\Core\PluginApplicationInterface;
 use CakeScheduler\CakeSchedulerInterface;
 use CakeScheduler\Scheduler\Scheduler;
 
 $container = $app->getContainer();
-$container->add(Container::class, $container);
-// This needs to be a singleton
-$container->addShared(Scheduler::class)->addArgument(Container::class);
-$scheduler = $container->get(Scheduler::class);
+// This needs to be a singleton. Pass the app container directly so both the League based
+// `Cake\Core\Container` and the `Cake\Core\CakeContainerBridge` (`App.container = cake`) work.
+$scheduler = new Scheduler($container);
+$container->addShared(Scheduler::class, $scheduler);
 
 if ($app instanceof CakeSchedulerInterface) {
     $app->schedule($scheduler);

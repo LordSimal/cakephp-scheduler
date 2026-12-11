@@ -5,6 +5,7 @@ namespace CakeScheduler\Test\TestCase\Command;
 
 use Cake\Collection\Collection;
 use Cake\Console\TestSuite\ConsoleIntegrationTestTrait;
+use Cake\Core\Configure;
 use Cake\Core\Container;
 use Cake\TestSuite\TestCase;
 use CakeScheduler\Scheduler\Event;
@@ -37,6 +38,20 @@ class ScheduleViewCommandTest extends TestCase
     public function testRunScheduleView(): void
     {
         $this->exec('schedule:view');
+
+        $this->assertExitSuccess();
+        $this->assertOutputContains('0 0 * * 0 | TestApp\Command\TestAppCommand');
+        $this->assertOutputContains('0 0 * * * | TestPlugin\Command\TestPluginCommand');
+    }
+
+    public function testRunScheduleViewWithCakeContainer(): void
+    {
+        Configure::write('App.container', 'cake');
+        try {
+            $this->exec('schedule:view');
+        } finally {
+            Configure::delete('App.container');
+        }
 
         $this->assertExitSuccess();
         $this->assertOutputContains('0 0 * * 0 | TestApp\Command\TestAppCommand');

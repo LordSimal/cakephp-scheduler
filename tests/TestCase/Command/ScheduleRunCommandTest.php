@@ -7,6 +7,7 @@ use Cake\Collection\Collection;
 use Cake\Console\Arguments;
 use Cake\Console\ConsoleIo;
 use Cake\Console\TestSuite\ConsoleIntegrationTestTrait;
+use Cake\Core\Configure;
 use Cake\Core\Container;
 use Cake\Event\EventInterface;
 use Cake\TestSuite\TestCase;
@@ -177,6 +178,70 @@ class ScheduleRunCommandTest extends TestCase
         $this->assertOutputContains('Test Plugin Command executed');
         $this->assertOutputContains('Executing [TestApp\\Command\\TestAppCommand@anonymous');
         $this->assertErrorContains('Test Exception');
+    }
+
+    public function testRunMultipleCommandsAndFirstOneReturnsErrorCodeStopsExecutionByDefault(): void
+    {
+        $this->mockService(Scheduler::class, function () {
+            return $this->schedulerWithErrorCodeCommand();
+        });
+
+        $this->expectException(SchedulerStoppedException::class);
+        $this->exec('schedule:run');
+    }
+
+    public function testRunMultipleCommandsAndFirstOneReturnsErrorCodeWithoutStopOnCommandError(): void
+    {
+        Configure::write('CakeScheduler.stopOnCommandError', false);
+        $this->mockService(Scheduler::class, function () {
+            return $this->schedulerWithErrorCodeCommand();
+        });
+        $this->exec('schedule:run');
+
+        $this->assertExitSuccess();
+        $this->assertOutputContains('Error Command executed');
+        $this->assertOutputContains('Test App Command executed');
+    }
+
+    public function testRunSingleCommandWhichThrowsExceptionAndListenerStopsExecutionWithoutStopOnCommandError(): void
+    {
+        Configure::write('CakeScheduler.stopOnCommandError', false);
+        $failCommand = new class () extends TestAppCommand {
+            public function execute(Arguments $args, ConsoleIo $io): void
+            {
+                throw new Exception('Test Exception');
+            }
+        };
+        $this->scheduler->shouldReceive('dueEvents')
+            ->andReturn(new Collection([new Event($failCommand, []), new Event(new TestAppCommand(), [])]));
+        $this->scheduler->getEventManager()->on('CakeScheduler.errorExecute', function (EventInterface $event) {
+            $event->setResult(Scheduler::SHOULD_STOP_EXECUTION);
+        });
+        $this->mockService(Scheduler::class, function () {
+            return $this->scheduler;
+        });
+
+        $this->expectException(SchedulerStoppedException::class);
+        $this->exec('schedule:run');
+    }
+
+    /**
+     * A scheduler with a command returning CODE_ERROR followed by a successful command.
+     */
+    protected function schedulerWithErrorCodeCommand(): Scheduler|LegacyMockInterface
+    {
+        $errorCommand = new class () extends TestAppCommand {
+            public function execute(Arguments $args, ConsoleIo $io): int
+            {
+                $io->info('Error Command executed');
+
+                return self::CODE_ERROR;
+            }
+        };
+        $this->scheduler->shouldReceive('dueEvents')
+            ->andReturn(new Collection([new Event($errorCommand, []), new Event(new TestAppCommand(), [])]));
+
+        return $this->scheduler;
     }
 
     public function testRunMultipleCommandsAndSecondToLastOneFailsAndStopsExecution(): void

@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace CakeScheduler\Command;
 
 use Cake\Command\Command;
-use Cake\Core\Configure;
 use CakeScheduler\Error\SchedulerStoppedException;
 use CakeScheduler\Scheduler\Event;
 use CakeScheduler\Scheduler\Scheduler;
@@ -47,29 +46,26 @@ class ScheduleRunCommand extends Command
 
     /**
      * @param \CakeScheduler\Scheduler\Event $event The event which should be executed
-     * @return int|null
+     * @return mixed The errorExecute listener result, null if the command did not throw
      */
-    protected function runEvent(Event $event): ?int
+    protected function runEvent(Event $event): mixed
     {
         $this->scheduler->dispatchEvent('CakeScheduler.beforeExecute', ['event' => $event]);
         try {
             $result = $event->run($this->io);
             $this->scheduler->dispatchEvent('CakeScheduler.afterExecute', ['event' => $event, 'result' => $result]);
-
-            // Command::CODE_ERROR equals Scheduler::SHOULD_STOP_EXECUTION, so by default a failing
-            // command stops all remaining due commands. Opt out with `CakeScheduler.stopOnCommandError`.
-            if (!Configure::read('CakeScheduler.stopOnCommandError', true)) {
-                return null;
-            }
         } catch (Throwable $exception) {
             $this->io->error($exception->getMessage());
             $event = $this->scheduler->dispatchEvent('CakeScheduler.errorExecute', [
                 'event' => $event,
                 'exception' => $exception,
             ]);
-            $result = $event->getResult();
+
+            // Only an errorExecute listener can stop the scheduler. A command's own exit code
+            // must not, because Command::CODE_ERROR equals Scheduler::SHOULD_STOP_EXECUTION.
+            return $event->getResult();
         }
 
-        return $result;
+        return null;
     }
 }

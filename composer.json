@@ -37,10 +37,10 @@
         "phpstan": "bin/docker-exec ghcr.io/phpstan/phpstan:2-php8.4 analyse",
         "stan": [
             "bin/docker-exec ghcr.io/phpstan/phpstan:2-php8.4 analyse",
-            "bin/docker-exec ghcr.io/danog/psalm:7.0.0-beta19 /composer/vendor/bin/psalm --no-cache"
+            "bin/docker-exec ghcr.io/psalm/psalm:7.36.0 /composer/vendor/bin/psalm --no-cache"
         ],
         "stan-baseline": "bin/docker-exec ghcr.io/phpstan/phpstan:2-php8.4 --generate-baseline",
-        "psalm-baseline": "bin/docker-exec ghcr.io/danog/psalm:7.0.0-beta19 /composer/vendor/bin/psalm --no-cache --set-baseline=psalm-baseline.xml",
+        "psalm-baseline": "bin/docker-exec ghcr.io/psalm/psalm:7.36.0 /composer/vendor/bin/psalm --no-cache --set-baseline=psalm-baseline.xml",
         "test": "phpunit",
         "test-coverage": "XDEBUG_MODE=coverage phpunit --coverage-html coverage"
     },

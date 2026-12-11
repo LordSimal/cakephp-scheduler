@@ -5,9 +5,6 @@ namespace CakeScheduler;
 
 use CakeScheduler\Scheduler\Scheduler;
 
-/**
- * @psalm-suppress MissingInterfaceImmutableAnnotation
- */
 interface CakeSchedulerInterface
 {
     /**

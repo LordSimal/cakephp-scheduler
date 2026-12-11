@@ -7,7 +7,6 @@ use Cake\Collection\Collection;
 use Cake\Console\ConsoleIo;
 use Cake\Console\TestSuite\ConsoleIntegrationTestTrait;
 use Cake\Container\Container;
-use Cake\Core\Configure;
 use Cake\Event\EventInterface;
 use Cake\TestSuite\TestCase;
 use CakeScheduler\Error\SchedulerStoppedException;
@@ -179,19 +178,8 @@ class ScheduleRunCommandTest extends TestCase
         $this->assertErrorContains('Test Exception');
     }
 
-    public function testRunMultipleCommandsAndFirstOneReturnsErrorCodeStopsExecutionByDefault(): void
+    public function testRunMultipleCommandsAndFirstOneReturnsErrorCode(): void
     {
-        $this->mockService(Scheduler::class, function () {
-            return $this->schedulerWithErrorCodeCommand();
-        });
-
-        $this->expectException(SchedulerStoppedException::class);
-        $this->exec('schedule:run');
-    }
-
-    public function testRunMultipleCommandsAndFirstOneReturnsErrorCodeWithoutStopOnCommandError(): void
-    {
-        Configure::write('CakeScheduler.stopOnCommandError', false);
         $this->mockService(Scheduler::class, function () {
             return $this->schedulerWithErrorCodeCommand();
         });
@@ -202,9 +190,8 @@ class ScheduleRunCommandTest extends TestCase
         $this->assertOutputContains('Test App Command executed');
     }
 
-    public function testRunSingleCommandWhichThrowsExceptionAndListenerStopsExecutionWithoutStopOnCommandError(): void
+    public function testRunMultipleCommandsAndFirstOneThrowsExceptionAndListenerStopsExecution(): void
     {
-        Configure::write('CakeScheduler.stopOnCommandError', false);
         $failCommand = new class () extends TestAppCommand {
             public function execute(): void
             {

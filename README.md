@@ -137,19 +137,10 @@ You still need the following entry in your `crontab`
 
 ### Failing commands
 
-`schedule:run` runs all due commands one after another. A command that throws an exception
-doesn't stop the others; listen to `CakeScheduler.errorExecute` to log or report it. A listener
-can stop the remaining commands by setting `Scheduler::SHOULD_STOP_EXECUTION` as the event result.
-
-A command that returns `Command::CODE_ERROR` stops the remaining due commands, because
-`CODE_ERROR` and `Scheduler::SHOULD_STOP_EXECUTION` are both `1`. To keep running the other
-commands, set this in your `config/app.php`:
-
-```php
-'CakeScheduler' => [
-    'stopOnCommandError' => false,
-],
-```
+`schedule:run` runs all due commands one after another. A command that fails, either by
+throwing an exception or by returning `Command::CODE_ERROR`, doesn't stop the others.
+Listen to `CakeScheduler.errorExecute` to log or report exceptions. A listener can stop the
+remaining commands by setting `Scheduler::SHOULD_STOP_EXECUTION` as the event result.
 
 ## Credit where credit is due
 This plugin is heavily inspired by the [Laravel Task Scheduling Feature](https://laravel.com/docs/10.x/scheduling)
